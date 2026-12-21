@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#190 Real Estate Portal Pro - Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 22 24 7l18 15" fill="none" stroke="#c9a45c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 20v20h26V20" fill="none" stroke="#e8e2d2" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="28" width="8" height="12" fill="#c9a45c"/><rect x="14" y="25" width="5" height="5" fill="#7fb3b0"/><rect x="29" y="25" width="5" height="5" fill="#7fb3b0"/></svg>
+    <div>
+      <h1>Nivaas Properties</h1>
+      <p class="sub">#190 | Real Estate Portal Pro | <span class="lvl">Advanced</span></p>
+    </div>
+  </div>
+  <div class="head-stats">
+    <div><strong id="statListings">-</strong><span>Listings</span></div>
+    <div><strong id="statCities">-</strong><span>Cities</span></div>
+    <div><strong id="statAvgPpsf">-</strong><span>Avg buy rate / sq ft</span></div>
+    <div><strong id="statFavs">-</strong><span>Your favourites</span></div>
+  </div>
+</header>
+
+<div class="banner">Demo portal with sample property listings and sample prices in INR. These are not real properties for sale or rent, no broker is contacted, and no transaction happens here. Enquiries and your own listings stay in this browser only.</div>
+
+<nav class="tabs" aria-label="Sections">
+  <button type="button" class="tab active" data-tab="browse">Browse Properties</button>
+  <button type="button" class="tab" data-tab="compare">Compare <span id="compareBadge" class="badge">0</span></button>
+  <button type="button" class="tab" data-tab="sell">Sell / Rent Out</button>
+  <button type="button" class="tab" data-tab="enquiries">My Enquiries</button>
+</nav>
+
+<main>
+  <section id="tab-browse" class="tabpane active">
+    <div class="filters panel">
+      <input id="search" type="search" placeholder="Search locality, title, city..." aria-label="Search properties">
+      <select id="fMode" aria-label="Buy or rent">
+        <option value="All">Buy and Rent</option><option value="Buy">Buy only</option><option value="Rent">Rent only</option>
+      </select>
+      <select id="fCity" aria-label="City"></select>
+      <select id="fType" aria-label="Property type">
+        <option value="All">All types</option><option>Apartment</option><option>Villa</option>
+        <option>Independent House</option><option>Plot</option>
+      </select>
+      <select id="fBhk" aria-label="Minimum BHK">
+        <option value="0">Any BHK</option><option value="1">1 BHK and above</option>
+        <option value="2">2 BHK and above</option><option value="3">3 BHK and above</option>
+        <option value="4">4 BHK and above</option>
+      </select>
+      <select id="fFurnish" aria-label="Furnishing">
+        <option value="All">Any furnishing</option><option>Furnished</option>
+        <option>Semi-Furnished</option><option>Unfurnished</option>
+      </select>
+      <label class="budget">Max budget <strong id="budgetLabel">No limit</strong>
+        <input id="fBudget" type="range" min="0" max="100" step="1" value="100" aria-label="Maximum budget">
+      </label>
+      <select id="sortSel" aria-label="Sort properties">
+        <option value="featured">Sort: Featured first</option>
+        <option value="priceAsc">Price: Low to High</option>
+        <option value="priceDesc">Price: High to Low</option>
+        <option value="areaDesc">Area: Largest first</option>
+        <option value="ppsfAsc">Rate per sq ft: Low to High</option>
+      </select>
+      <label class="chk"><input id="favOnly" type="checkbox"> Favourites only</label>
+      <button type="button" id="btnResetFilters" class="mini">Reset filters</button>
+    </div>
+    <p id="resultCount" class="muted"></p>
+    <div id="grid" class="grid"></div>
+    <p id="gridEmpty" class="empty" hidden>No property matches these filters. Widen the budget or reset filters.</p>
+  </section>
+
+  <section id="tab-compare" class="tabpane">
+    <div class="panel">
+      <div class="panel-head"><h2>Compare Properties (up to 3)</h2>
+        <button type="button" id="btnClearCompare" class="mini danger">Clear comparison</button>
+      </div>
+      <p class="muted">Use the Compare button on any property card to add it here. Best value in each row is highlighted.</p>
+      <div id="compareWrap" class="table-wrap"></div>
+      <p id="compareEmpty" class="empty">Nothing to compare yet. Add at least 2 properties from Browse.</p>
+    </div>
+  </section>
+
+  <section id="tab-sell" class="tabpane">
+    <div class="two-col">
+      <div class="panel">
+        <h2 id="sellTitle">List Your Property (demo)</h2>
+        <p class="muted">Your listing appears in Browse instantly and is saved in this browser. It is not published anywhere.</p>
+        <form id="sellForm" novalidate>
+          <label>Listing title
+            <input id="spTitle" type="text" placeholder="e.g. Sunny 2 BHK near metro">
+            <span class="err" id="err-spTitle"></span>
+          </label>
+          <div class="form-row">
+            <label>I want to
+              <select id="spMode"><option>Buy</option><option>Rent</option></select>
+            </label>
+            <label>Property type
+              <select id="spType"><option>Apartment</option><option>Villa</option><option>Independent House</option><option>Plot</option></select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>City
+              <select id="spCity"></select>
+              <span class="err" id="err-spCity"></span>
+            </label>
+            <label>Locality
+              <input id="spLocality" type="text" placeholder="e.g. HSR Layout">
+              <span class="err" id="err-spLocality"></span>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>BHK (0 for plot)
+              <input id="spBhk" type="number" min="0" max="10" step="1" placeholder="e.g. 3">
+              <span class="err" id="err-spBhk"></span>
+            </label>
+            <label>Area (sq ft)
+              <input id="spArea" type="number" min="1" step="1" placeholder="e.g. 1450">
+              <span class="err" id="err-spArea"></span>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Price (INR) <span class="muted small" id="spPriceHint">total price for Buy</span>
+              <input id="spPrice" type="number" min="1" step="1" placeholder="e.g. 8500000">
+              <span class="err" id="err-spPrice"></span>
+            </label>
+            <label>Furnishing
+              <select id="spFurnish"><option>Furnished</option><option>Semi-Furnished</option><option>Unfurnished</option></select>
+            </label>
+          </div>
+          <label>Your mobile (10 digits, shown as demo contact)
+            <input id="spMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="e.g. 9876543210">
+            <span class="err" id="err-spMobile"></span>
+          </label>
+          <label>Description
+            <textarea id="spDesc" rows="3" placeholder="Floor, facing, nearby schools, water supply..."></textarea>
+            <span class="err" id="err-spDesc"></span>
+          </label>
+          <p id="sellMsg" class="msg" role="status"></p>
+          <div class="btn-row">
+            <button type="submit" class="btn primary" id="btnSellSubmit">Publish Demo Listing</button>
+            <button type="button" class="btn ghost" id="btnSellCancel" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Your Listings</h2>
+        <div id="myListings"></div>
+        <p id="myListingsEmpty" class="empty">You have not listed any property yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-enquiries" class="tabpane">
+    <div class="panel">
+      <div class="panel-head"><h2>My Enquiries (demo, this browser only)</h2>
+        <button type="button" id="btnClearEnquiries" class="mini danger">Clear all</button>
+      </div>
+      <div id="enquiryList"></div>
+      <p id="enquiriesEmpty" class="empty">No enquiries yet. Open a property and send an enquiry.</p>
+    </div>
+  </section>
+</main>
+
+<div id="modalBack" class="modal-back" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button type="button" id="modalClose" class="modal-close" aria-label="Close details">Close</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<footer>
+  <p>Nivaas Properties is a demo portal. Sample listings only - no real sale, rent, broker, or site visit is arranged here.</p>
+  <p class="credit">Built by MITHAIGHAR TOUFIQ</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
