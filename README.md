@@ -1,42 +1,35 @@
-# #190 Real Estate Portal Pro - Advanced
-
-**Nivaas Properties** - a real estate portal in plain HTML, CSS, and JavaScript. Open `index.html` directly in a browser (file:// works). No server, no CDN, no external assets, fonts, images, or APIs. Property artwork is generated inline SVG (apartment skyline, villa, or plot) per listing.
+# 190 Real Estate Portal Pro (Nivaas Properties)
 
 Built by MITHAIGHAR TOUFIQ
 
-## Honesty note - demo portal
+Real Node.js backend (Express) for this project, serving the frontend from `public/` and a REST API backed by a JSON file store (`data.json`, auto-created with seed data on first run).
 
-This is a **demo portal with sample property listings and sample prices in INR**. These are not real properties for sale or rent, no broker or owner is contacted, and no transaction, booking, or site visit happens here. Enquiries and your own listings are saved only in this browser. A banner at the top of the page and the footer repeat this.
-
-## Features
-
-- 18 sample listings across 10 Indian cities (Ahmedabad, Bengaluru, Chennai, Delhi, Hyderabad, Jaipur, Kochi, Lucknow, Mumbai, Pune): apartments, villas, independent houses, and plots, for Buy and Rent
-- Indian price formatting: buy prices in Lakh and Crore (for example Rs.1.28 Crore, Rs.48 Lakh), rent per month, and rate per sq ft on every card
-- Filters: search by title/locality/city, Buy/Rent, city, property type, minimum BHK, furnishing, maximum budget slider with INR stops, favourites-only, plus sorting by featured, price, area, or rate per sq ft, and one-click filter reset
-- Property detail modal with full specs (type, BHK, area, furnishing, facing, floor, age, demo contact), description, and amenities
-- Home loan EMI calculator on Buy listings: loan amount (defaults to 80% of price), interest rate, and tenure, showing monthly EMI, total interest, and total payable with input validation; labelled as an estimate
-- Favourites with an SVG heart toggle, persisted across reloads
-- Compare up to 3 properties side by side in a table; best price, rate per sq ft, area, BHK, and amenity count are highlighted; a fourth property is rejected with a message
-- Enquiry form in the detail modal with validation: name, 10-digit Indian mobile starting with 6-9, email format, preferred visit date not in the past, optional message; saved enquiries can be reviewed and deleted in My Enquiries
-- Sell / Rent Out flow: add your own listing with validation (title length, city, locality, BHK rules including 0 only for plots, minimum area, price sanity checks that catch lakh-vs-full-price mistakes, mobile, description); your listings appear in Browse, can be edited with a prefilled form, and can be deleted (which also clears them from favourites and compare)
-- Header stats: listing count, cities covered, average buy rate per sq ft, your favourites count
-- All user-entered text is HTML-escaped before rendering
-- Persistence in localStorage (your listings, favourites, compare selection, enquiries), guarded with try/catch so the page still runs where storage is unavailable; stored data is shape-validated on load
-- Responsive layout for phone and desktop
+Demo portal: sample property listings and prices in INR. No real property, broker contact or transaction.
 
 ## How to run
 
-Double-click `index.html`, or open it with any modern browser. Everything works offline.
+```bash
+npm install
+npm start
+```
 
-## Architecture
+Then open http://localhost:3000 in a browser. Set the `PORT` environment variable to use a different port, for example `PORT=4000 npm start`.
 
-- `index.html` - page structure: header stats, demo banner, four tabs (Browse, Compare, Sell / Rent Out, My Enquiries), detail modal shell, footer credit
-- `style.css` - navy, brass, and sand theme; listing cards, filter bar, compare table, modal, EMI box; responsive breakpoints
-- `script.js` - single IIFE: seed listings, price/EMI math, filter and sort logic, favourites/compare state, modal with EMI calculator and enquiry form, sell/edit/delete flow, guarded localStorage persistence
+## API endpoints
 
-## Honest limits
+- `GET /health` - health check
+- `GET /api/properties` - list properties (optional ?city=, ?type=, ?listingType=buy|rent, ?minBhk=, ?maxPrice=, ?search=)
+- `GET /api/properties/:id` - one property with pricePerSqft
+- `POST /api/properties` - body {title, city, locality, type, listingType, bhk, areaSqft, price, furnishing, description} (price per month for rent)
+- `PUT /api/properties/:id` - update a property
+- `DELETE /api/properties/:id` - delete a property and its enquiries
+- `POST /api/properties/:id/enquiries` - body {name, phone, email, visitDate, message}
+- `GET /api/enquiries` - list enquiries (optional ?propertyId= filter)
+- `DELETE /api/enquiries/:id` - delete an enquiry
+- `POST /api/emi-calculator` - body {principal, annualRatePercent, tenureYears}, returns monthly EMI estimate
 
-- Sample data only: listings, prices, and contact numbers are invented for demonstration
-- EMI figures are estimates from the standard amortisation formula; real bank rates, eligibility, processing fees, and insurance are not included
-- No map, no photos, no verification of ownership or legal title, no broker network, and no backend; nothing leaves this browser
-- Budget slider applies the same INR cap to buy prices and monthly rents, so low stops mainly surface rental listings
+Invalid input returns 400, a missing record returns 404, and a conflicting state change returns 409. Errors are JSON: `{ "error": "..." }`.
+
+## Data store
+
+`data.json` is created automatically with seed data when the server first starts and is updated on every write. Delete it to reset to the seed data. It is gitignored, along with `node_modules/`.

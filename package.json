@@ -1,0 +1,15 @@
+{
+  "name": "190-real-estate-portal-pro",
+  "version": "1.0.0",
+  "description": "190 Real Estate Portal Pro (Nivaas Properties) - Express REST API backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "MITHAIGHAR TOUFIQ",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
